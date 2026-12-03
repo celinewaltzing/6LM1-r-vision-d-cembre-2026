@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>6LM1 Revision Quest</title>
+<style>
+:root{--tx:#1f2547;--mu:#6b7280;--ok:#10b981;--ko:#ef4444;--pr:#6366f1}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Roboto,sans-serif;background:linear-gradient(135deg,#eef2ff,#fdf2f8 60%,#ecfeff);color:var(--tx);min-height:100vh}
+.top{position:sticky;top:0;z-index:10;display:flex;gap:14px;align-items:center;padding:10px 16px;background:#ffffffe8;backdrop-filter:blur(8px);box-shadow:0 2px 12px #0001}
+.top button{border:0;background:var(--pr);color:#fff;padding:8px 14px;border-radius:999px;font-weight:700;cursor:pointer;font-size:15px}
+.w{max-width:920px;margin:auto;padding:16px}
+.hero{background:linear-gradient(120deg,#6366f1,#ec4899);color:#fff;border-radius:20px;padding:20px;margin-bottom:18px}
+.hero h1{margin:0 0 6px;font-size:26px}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.chip{background:#fff3;border-radius:12px;padding:8px 14px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.cd{border-radius:18px;padding:18px;color:#fff;cursor:pointer;box-shadow:0 6px 18px #0002;transition:.2s;border:0;text-align:left;font:inherit}
+.cd:hover{transform:translateY(-4px) scale(1.02)}
+.cd .ic{font-size:34px}.cd b{display:block;font-size:19px;margin:4px 0}
+.pg{height:8px;background:#fff4;border-radius:9px;overflow:hidden;margin-top:8px}.pg i{display:block;height:100%;background:#fff}
+.bar{height:10px;background:#e5e7eb;border-radius:9px;overflow:hidden;margin:14px 16px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,#6366f1,#ec4899);transition:.3s}
+.card{background:#fff;border-radius:20px;padding:20px;box-shadow:0 6px 20px #0001;margin:14px 0}
+.meta{color:var(--mu);font-size:14px;margin-bottom:8px}
+.q{font-size:20px;line-height:1.5;margin-bottom:16px}
+.tag{display:inline-block;background:#eef2ff;color:var(--pr);border-radius:8px;padding:2px 10px;font-size:14px;font-weight:700}
+.opts{display:grid;gap:10px}
+.opt{padding:13px;border-radius:12px;border:2px solid #e5e7eb;background:#fff;font-size:17px;cursor:pointer;text-align:left;color:var(--tx)}
+.opt:hover:not(:disabled){border-color:var(--pr);background:#eef2ff}
+.opt.ok{background:#d1fae5;border-color:var(--ok)}.opt.bad{background:#fee2e2;border-color:var(--ko)}
+input{width:100%;padding:13px;font-size:18px;border:2px solid #e5e7eb;border-radius:12px;margin-bottom:10px}
+.btn{border:0;background:var(--pr);color:#fff;padding:12px 22px;border-radius:12px;font-size:17px;font-weight:700;cursor:pointer;margin:6px 6px 0 0}
+.btn.alt{background:#e5e7eb;color:var(--tx)}
+.fb{margin-top:14px;padding:14px;border-radius:12px;line-height:1.5}
+.fb.good{background:#d1fae5}.fb.bad{background:#fee2e2}.fb p{margin:6px 0}.ex{color:#374151;font-style:italic}
+.lv{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:16px;margin-bottom:10px;box-shadow:0 3px 10px #0001}
+.lv.lock{opacity:.5}.sm{font-size:14px;color:var(--mu);margin-top:3px}
+.trs{display:flex;gap:10px;flex-wrap:wrap}
+.tr{background:#fff;border-radius:14px;padding:12px 16px;font-weight:700;text-align:center;filter:grayscale(1);opacity:.45}
+.tr.on{filter:none;opacity:1;animation:pop 1s ease infinite alternate;box-shadow:0 0 14px #fbbf24}
+.badge{display:inline-block;background:#fef3c7;border-radius:16px;padding:14px 20px;margin:6px;font-weight:800;animation:pop .7s ease infinite alternate}
+@keyframes pop{to{transform:scale(1.08) rotate(-2deg)}}
+.big{font-size:56px;font-weight:800;text-align:center}
+.lnk{background:none;border:0;color:var(--mu);text-decoration:underline;cursor:pointer;margin-top:20px}
+.cp{position:fixed;top:-20px;width:9px;height:15px;z-index:99;animation:fall 3s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style></head><body><div id="app"></div>
+<script>
+'use strict';
+/* ---------- STORAGE (protected) ---------- */
+const K='6lm1_rev_v1';
+const def=()=>({p:{},n:0,ok:0,tr:{}});
+let S=def();
+try{const r=localStorage.getItem(K);if(r){const o=JSON.parse(r);if(o&&typeof o==='object')S=Object.assign(def(),o);if(!S.p||typeof S.p!=='object')S.p={};if(!S.tr||typeof S.tr!=='object')S.tr={}}}catch(e){S=def()}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+
+/* ---------- CONFIG ---------- */
+const CATS={
+voc:{n:'Vocabulary',i:'📚',c:'linear-gradient(135deg,#6366f1,#8b5cf6)',L:['Recognition','Understanding','Production']},
+pv:{n:'Phrasal Verbs',i:'🔗',c:'linear-gradient(135deg,#ec4899,#f43f5e)',L:['Meaning','In context','Production & rules']},
+gr:{n:'Grammar',i:'📝',c:'linear-gradient(135deg,#10b981,#06b6d4)',L:['Adverbials: types','Adverbials: position & meaning','Order of adjectives','Conditionals 0 & 1','Conditionals 2 & 3']},
+cj:{n:'Conjugation',i:'⏳',c:'linear-gradient(135deg,#f59e0b,#f97316)',L:['Present','Past','Present Perfect','Past Perfect','Mixed Tenses']}};
+const TP={voc:['🏆','Vocabulary Master'],pv:['🏆','Phrasal Verb Master'],gr:['🏆','Grammar Master'],cj:['🏆','Tense Master'],boss:['🏆','Final Boss Champion']};
+const tp=t=>`<div class="top"><button onclick="home()">🏠 Menu</button><b>${t}</b></div>`;
+
+/* ---------- HELPERS ---------- */
+const R=a=>a[Math.floor(Math.random()*a.length)];
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,n)=>sh(a).slice(0,n);
+const norm=s=>String(s).toLowerCase().replace(/[’‘`]/g,"'").replace(/[.!?]+$/,'').replace(/\s+/g,' ').trim();
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const mc=(a,pool)=>sh([a[0],...pick([...new Set(pool)].filter(x=>!a.includes(x)),3)]);
+const best=(c,i)=>((S.p[c]||{})[i]||{}).best||0;
+const render=h=>{document.getElementById('app').innerHTML=h;window.scrollTo(0,0)};
+
+/* ---------- DATA: VOCABULARY ---------- */
+const V=`adaptable=adaptable;articulate=qui s'exprime clairement;assertive=affirmé, sûr de soi;broad-minded=ouvert d'esprit;calm=calme;candid=franc;capable=compétent;convivial=convivial;decisive=décidé;dedicated=dévoué;diligent=assidu;diplomatic=diplomate;down-to-earth=réaliste, terre à terre;easy-going=décontracté;energetic=énergique;fearless=intrépide;gentle=doux;good-natured=de bonne composition;helpful=serviable;humble=humble;incisive=incisif, perspicace;incorruptible=incorruptible;intuitive=intuitif;kind=gentil;logical=logique;mild-mannered=d'un naturel doux;methodical=méthodique;modest=modeste;observant=observateur;passionate=passionné;practical=pratique;punctual=ponctuel;stoic=stoïque;tasteful=de bon goût;tidy=ordonné;trustworthy=digne de confiance;upright=droit, intègre;witty=spirituel;
+apathetic=apathique;aloof=distant;brittle=fragile, cassant;callous=insensible;cantankerous=grincheux;coarse=grossier;complacent=content de soi;cynical=cynique;devious=sournois;dismissive=dédaigneux;disruptive=perturbateur;dogmatic=dogmatique;erratic=irrégulier, imprévisible;fanatical=fanatique;fickle=inconstant;forgetful=distrait, oublieux;greedy=avide;gullible=crédule;high-handed=autoritaire;impulsive=impulsif;indecisive=indécis;irascible=irascible;lazy=paresseux;melancholic=mélancolique;miserly=avare;morbid=morbide;neurotic=névrosé;obsessive=obsessionnel;offhand=désinvolte;opportunistic=opportuniste;petty=mesquin;provocative=provocateur;rigid=rigide;scheming=intrigant;uptight=coincé, tendu;willful=têtu, volontaire;
+fraudster=fraudeur;pose as=se faire passer pour;heiress=héritière;scam=arnaque;wealthy socialite=riche mondaine;swindle=escroquer;prominent=éminent;sentenced=condamné (à une peine);conviction=condamnation;bank statement=relevé bancaire;entice=attirer, appâter;brand=marque;sting operation=opération coup de filet;larceny=vol;fined=condamné à une amende;custody=garde à vue;customs enforcement=contrôle douanier;granted=accordé;bail=caution;lavish=somptueux;con artist=escroc;dabble=s'essayer à;fashion designer=créateur de mode;settle=s'installer, régler;appealing=attrayant;afterthought=réflexion après coup;
+taste=goût;dish=plat;food preference=préférence alimentaire;iron=fer;fat=graisse;carbohydrate=glucide;protein=protéine;nutrients=nutriments;balanced diet=alimentation équilibrée;food intolerance=intolérance alimentaire;source of energy=source d'énergie;blood pressure=tension artérielle;moderate drinking=consommation modérée d'alcool;consumption=consommation;consume=consommer;cut down=réduire;gluten-free=sans gluten;zero-fat=sans matière grasse;lactose-free=sans lactose;non-GMO=sans OGM;organic=bio;dietary habits=habitudes alimentaires;food desires=envies alimentaires;brain sandwich=sandwich au cerveau;grasshopper=sauterelle;cricket=grillon;larvae=larves;maggot=asticot;dairy product=produit laitier;
+mix=mélanger;boil=bouillir;slice=trancher;chew=mâcher;wriggle=se tortiller;disturb=déranger;choke=s'étouffer;jump=sauter;cut up=découper;serve=servir;stick=coller;brush off=épousseter;ferment=fermenter;digest=digérer;
+baked=cuit au four;boiled=bouilli;barbecued=cuit au barbecue;grilled=grillé;mashed=en purée;deep-fried=frit;grated=râpé;melted=fondu;minced=haché;peeled=épluché;poached=poché;roasted=rôti;scrambled=brouillé;sliced=en tranches;steamed=cuit à la vapeur;stewed=mijoté;stuffed=farci;toasted=toasté;whipped=fouetté;
+sweet=sucré;salty=salé;sour=acide;bitter=amer;spicy=épicé;savory=savoureux;tangy=acidulé;tart=aigre;bland=fade;mild=doux (goût);pungent=âcre;fruity=fruité;nutty=aux noix;smoky=fumé;buttery=beurré;cheesy=au fromage;garlicky=à l'ail;peppery=poivré;herby=aux herbes;minty=à la menthe;lemony=citronné;caramelized=caramélisé;
+crispy=croustillant;crunchy=croquant;soft=mou, moelleux;tender=tendre;chewy=élastique, qui se mâche;gooey=gluant, fondant;creamy=crémeux;smooth=lisse;silky=soyeux;juicy=juteux;moist=humide, moelleux;dry=sec;flaky=feuilleté;crumbly=friable;sticky=collant;springy=élastique;rubbery=caoutchouteux;grainy=granuleux;lumpy=plein de grumeaux;stringy=filandreux;dense=dense;fluffy=aéré;hearty=copieux;firm=ferme;mushy=en bouillie;
+fragrant=parfumé;sweet-smelling=qui sent bon;musty=moisi;rancid=rance;fishy=qui sent le poisson;colorful=coloré;golden=doré;pale=pâle;bright=vif;vibrant=éclatant;glossy=brillant;matte=mat;appetizing=appétissant;unappetizing=peu appétissant;
+appetizer=entrée (repas);entrée=plat principal (US);finger food=amuse-bouches;health food=aliments santé;junk food=malbouffe;light food=repas léger;heavy food=repas lourd;beverage=boisson;pickles=cornichons;sweet tooth=goût pour le sucré;table manners=manières de table;dining etiquette=savoir-vivre à table;mouth-watering=qui met l'eau à la bouche`.replace(/\n/g,'').split(';').map(x=>x.split('='));
+
+/* ---------- DATA: PHRASAL VERBS (i=intransitive, s=separable, n=inseparable) ---------- */
+const P=`calm down=se calmer|i|Please ___, there is no need to shout.
+hold on=patienter|i|Can you ___ a second? I'm coming.
+get along=s'entendre|i|I hope you two can ___ better.
+give up=abandonner|s|Don't ___ now, you're almost there!
+work out=faire du sport / résoudre|s|I try to ___ three times a week.
+make up=inventer|s|Don't ___ excuses, tell the truth.
+pass away=décéder|i|Her grandfather may ___ soon.
+break up=rompre|i|They decided to ___ after two years.
+end up with=finir par avoir|n|If you never save, you'll ___ nothing.
+bottle up=refouler (ses émotions)|s|Don't ___ your feelings, talk to me.
+hang up=raccrocher|i|Please ___ when you hear the beep.
+cheer up=remonter le moral|s|A funny film might ___ her.
+look after=s'occuper de|n|Could you ___ my cat this weekend?
+pick up=aller chercher|s|I'll ___ the new student from the airport tomorrow.
+drop off=déposer|s|I can ___ you at the airport, then I'll go to work.
+take off=décoller|i|The plane should ___ in ten minutes.
+check in=s'enregistrer|i|You should ___ two hours before the flight.
+go on=continuer|i|Please ___, I'm listening.
+cut back on=réduire|n|You should ___ sugar.
+find out=découvrir|s|I want to ___ the truth.
+hit it off=bien s'entendre dès le début|i|I think you'll ___ with my sister.
+call off=annuler|s|They might ___ the match because of the rain.
+show up=se pointer|i|Please ___ on time tomorrow.
+sleep in=faire la grasse matinée|i|I love to ___ on Sundays.
+speak up=parler plus fort|i|Could you ___? We can't hear you.
+work on=travailler sur|n|I need to ___ my pronunciation.
+blend in=se fondre dans la masse|i|Tourists try to ___ with the locals.
+catch on=devenir populaire / comprendre|i|It may take time for the idea to ___.
+come through=tenir parole / s'en sortir|i|I know you will ___ when we need you.
+cut oneself off=s'isoler|n|One may ___ from other people.
+depend on=dépendre de|n|It will ___ the weather.
+do without=se passer de|n|I can't ___ my phone.
+dwell on=ressasser|n|Try not to ___ your mistakes.
+look down on=mépriser|n|You shouldn't ___ people who are different.
+look up to=admirer|n|Children often ___ their parents.
+mess around=faire l'idiot|i|Don't ___ in class.
+put off=remettre à plus tard|s|Never ___ until tomorrow what you can do today.
+stand out=se démarquer|i|You need to ___ in a job interview.
+suck up to=faire de la lèche à|n|Don't ___ the boss, just do your job.
+talk down to=parler avec condescendance à|n|Teachers shouldn't ___ their students.
+turn into=se transformer en|n|Water can ___ ice.`.split('\n').map(l=>{const a=l.split('|'),b=a[0].split('=');return{en:b[0],fr:b[1],f:a[1],s:a[2]}});
+
+/* ---------- DATA: GRAMMAR ---------- */
+const AT=`She always arrives early.|always|frequency
+They met in the park.|in the park|place
+We left yesterday.|yesterday|time
+He studied for three hours.|for three hours|duration
+The soup is extremely hot.|extremely|degree
+I really do love this dish.|really|emphasis
+Tom rarely eats fish.|rarely|frequency
+She lives near the station.|near the station|place
+It's absolutely delicious!|absolutely|degree
+We waited all morning.|all morning|duration
+They will call us soon.|soon|time`.split('\n').map(l=>l.split('|'));
+const TD={place:'tells where something happens',time:'tells when something happens',frequency:'tells how often something happens',duration:'tells how long something lasts',degree:'tells to what extent (how much)',emphasis:'stresses or strengthens what is said'};
+const AP=`She never eats meat.|She eats never meat.|Adverbs of frequency usually come before the main verb.
+He is always late.|He always is late.|Adverbs of frequency come after the verb "to be".
+I have often visited Rome.|I often have visited Rome.|Adverbs of frequency come after the first auxiliary verb.
+We usually have dinner at eight.|We have usually dinner at eight.|Adverbs of frequency usually come before the main verb.
+She speaks English very well.|She speaks very well English.|An adverbial of manner/degree does not separate the verb from its direct object.
+She really loves music.|She loves really music.|Adverbs of degree and emphasis come before the verb they modify.`.split('\n').map(l=>l.split('|'));
+const AM=`Which sentence means that nobody except Kate knows the answer?|Only Kate knows the answer.|Kate only knows the answer.|"Only" before the subject limits who does it; before the verb it limits the action.
+Which sentence describes the way she answered (she told the truth)?|She answered the question honestly.|Honestly, she answered the question.|At the end, "honestly" describes the manner; at the beginning it shows the speaker's attitude.
+In which sentence can "earlier" refer to the time when Tom was ill?|Tom said he was ill earlier.|Earlier, Tom said he was ill.|At the start, "earlier" says when Tom spoke; at the end it can say when he was ill.`.split('\n').map(l=>l.split('|'));
+const AD=[['delicious','wonderful','lovely','tasty','disgusting','spicy'],['huge','small','enormous','tiny','large'],['old','new','ancient','fresh'],['round','square','long','flat'],['red','golden','green','brown','white'],['Italian','Mexican','French','Indian','Japanese'],['wooden','silver','plastic','glass','ceramic']];
+const NC=['Opinion','Size','Age','Shape','Colour','Origin','Material','Purpose'];
+const CD=`0|If you heat ice, it ___.|melts|will melt,would melt,melted|melt
+0|If I don't drink enough water, I ___ a headache.|get|will get,would get,had got|get
+0|If you freeze water, it ___ into ice.|turns|will turn,would turn,turned|turn
+1|If it rains tomorrow, we ___ at home.|will stay|stay,would stay,stayed|stay
+1|If you study hard, you ___ the exam.|will pass|pass,would pass,passed|pass
+1|Unless you hurry, you ___ the train.|will miss|miss,would miss,missed|miss
+2|If I ___ rich, I would travel the world.|were/was|will be,would be,had been|be
+2|If she knew the answer, she ___ us.|would tell|will tell,told,would have told|tell
+2|If we lived by the sea, we ___ fish every day.|would eat|will eat,ate,would have eaten|eat
+3|If he had studied, he ___ the exam.|would have passed|would pass,will pass,had passed|pass
+3|If we ___ the map, we wouldn't have got lost.|had taken|took,would take,have taken|take
+3|If I had known, I ___ you.|would have called|would call,will call,had called|call`.split('\n').map(l=>{const a=l.split('|');return{t:+a[0],s:a[1],a:a[2].split('/'),w:a[3].split(','),h:a[4]}});
+const CR=['Zero conditional: if + present simple, present simple. It expresses general truths and facts.','First conditional: if + present simple, will + infinitive. It expresses a real possibility in the future.','Second conditional: if + past simple, would + infinitive. It expresses an unreal or imaginary present/future situation.','Third conditional: if + past perfect, would have + past participle. It expresses an unreal past situation.'];
+const CX=['If you press this button, the machine starts.','If the weather is nice, we will go to the beach.','If I had a car, I would drive to work.','If they had left earlier, they would have caught the train.'];
+
+/* ---------- DATA: CONJUGATION ---------- */
+const VB=`study,studies,studied,studied,studying;go,goes,went,gone,going;eat,eats,ate,eaten,eating;write,writes,wrote,written,writing;play,plays,played,played,playing;watch,watches,watched,watched,watching;work,works,worked,worked,working;run,runs,ran,run,running;see,sees,saw,seen,seeing;take,takes,took,taken,taking;live,lives,lived,lived,living;buy,buys,bought,bought,buying;wait,waits,waited,waited,waiting;learn,learns,learned,learned,learning`.split(';').map(x=>x.split(','));
+const TE=['Present Simple','Present Continuous','Past Simple','Past Continuous','Present Perfect Simple','Present Perfect Continuous','Past Perfect Simple','Past Perfect Continuous'];
+const TXP=['The Present Simple is used for routines and general truths.','The Present Continuous (am/is/are + -ing) describes an action happening now or around now.','The Past Simple is used for finished actions at a definite time in the past.','The Past Continuous (was/were + -ing) describes an action in progress at a moment in the past.','The Present Perfect Simple (have/has + past participle) links the past to the present (result, experience).','The Present Perfect Continuous (have/has been + -ing) stresses the duration of an action up to now.','The Past Perfect is used for an action that happened before another action in the past.','The Past Perfect Continuous (had been + -ing) stresses the duration of an action before another moment in the past.'];
+const TXE=['She walks to school every day.','Look! It is raining.','We visited Rome last summer.','I was reading when you called.','I have already finished my homework.','He has been waiting for two hours.','When we arrived, the film had already started.','She had been working for hours before she took a break.'];
+const MK=[['every morning','on Sundays','twice a week'],['right now','at the moment','these days'],['yesterday','last week','in 2019'],['at 8 pm last night','when the phone rang'],['already','just','many times'],['for two hours','since this morning','all day'],['by the time we arrived','before the bell rang'],['for an hour before it stopped','for years before he quit']];
+
+/* ---------- GENERATORS ---------- */
+function gVoc(lv){const [e,f]=R(V);const ae=V.filter(x=>x[1]==f).map(x=>x[0]),af=V.filter(x=>x[0]==e).map(x=>x[1]);
+ if(lv==0)return{q:`What does <b>${e}</b> mean?`,a:af,o:mc(af,V.map(x=>x[1])),e:`${e} = ${f}`,x:''};
+ if(lv==1)return{q:`Select the right English word for <b>${f}</b>:`,a:ae,o:mc(ae,V.map(x=>x[0])),e:`${f} = ${ae[0]}`,x:''};
+ return{q:`Translate into English: <b>${f}</b>`,a:ae,e:`${f} = ${ae[0]}`,x:''}}
+
+function gPv(lv,p){const r=R(P),w=r.en.split(' '),fill=r.s.replace('___',r.en);
+ if(lv==0)return{q:`What does the phrasal verb <b>${r.en}</b> mean?`,a:[r.fr],o:mc([r.fr],P.map(x=>x.fr)),e:`${r.en} = ${r.fr}`,x:`Example: ${fill}`};
+ if(lv==1){const it={q:`Complete the sentence:<br><i>${r.s}</i>`,a:[r.en],e:`The phrasal verb is "${r.en}" (${r.fr}).`,x:`Full sentence: ${fill}`};if(!p)it.o=mc([r.en],P.map(x=>x.en));return it}
+ const t=R([0,1,2]);
+ if(t==0)return{q:`Translate into English (phrasal verb): <b>${r.fr}</b>`,a:[r.en],e:`${r.fr} = ${r.en}`,x:`Example: ${fill}`};
+ if(t==1){const tr=r.f!='i',ex=r.f=='s'?`Please ${w[0]} it ${w[1]}.`:r.f=='n'?`The object comes after the whole phrasal verb: ${fill}`:fill;
+  return{q:`Is <b>${r.en}</b> transitive (it takes an object) or intransitive?`,a:[tr?'Transitive':'Intransitive'],o:['Transitive','Intransitive'],e:r.f=='i'?`"${r.en}" is intransitive: it takes no object.`:r.f=='s'?`"${r.en}" is transitive and separable: the object can go between the verb and the particle.`:`"${r.en}" is transitive and inseparable: the object comes after the phrasal verb.`,x:`Example: ${ex}`}}
+ const s=R(P.filter(x=>x.f=='s')),v=s.en.split(' '),g=`Please ${v[0]} it ${v[1]}.`,b=`Please ${v[0]} ${v[1]} it.`;
+ return{q:`Which sentence is correct? (<i>${s.en}</i> + pronoun "it")`,a:[g],o:sh([g,b]),e:'When the object is a pronoun, it must be placed between the verb and the particle.',x:`Example: She picked it up.`}}
+
+const art=w=>/^[aeiou]/i.test(w)?'an':'a';
+function gAdj(p){const obj=Math.random()<.5,pool=obj?[0,1,2,3,4,5,6]:[0,1,2,4,5],k=2+Math.floor(Math.random()*(obj?3:2));
+ const cs=pick(pool,k).sort((a,b)=>a-b),ws=cs.map(c=>[R(AD[c]),c]);
+ const tail=obj?R(['dining table','serving bowl','frying pan','cooking pot']):R(['pizza','dish','soup','cake','salad','sandwich']),tw=tail.split(' '),noun=tw[tw.length-1];
+ if(obj)ws.push([tw[0],7]);
+ const arr=ws.map(x=>x[0]),bd=a=>`${art(a[0])} ${a.join(' ')} ${noun}`,ok=bd(arr);
+ const ex=`Order: Opinion → Size → Age → Shape → Colour → Origin → Material → Purpose. Here: ${ws.map(x=>`${x[0]} (${NC[x[1]]})`).join(' → ')} + ${noun}.`;
+ const xs='Opinion adjectives generally come before origin adjectives: a delicious Italian pizza.';
+ if(!p){const w=new Set();let t=0;while(w.size<3&&t++<60){const s=sh(arr);if(s.join(' ')!=arr.join(' '))w.add(bd(s))}
+  return{q:`Which phrase has the correct adjective order?<br><small>Opinion → Size → Age → Shape → Colour → Origin → Material → Purpose</small>`,a:[ok],o:sh([ok,...w]),e:ex,x:xs}}
+ let s=sh(arr),t=0;while(s.join(' ')==arr.join(' ')&&t++<30)s=sh(arr);
+ return{q:`Put these words in the correct order: <b>${s.join(' / ')} / ${noun}</b>`,a:[ok,arr.join(' ')+' '+noun],e:ex,x:xs}}
+
+function gGr(lv,p){
+ if(lv==0){const [s,a,t]=R(AT),T=Object.keys(TD),it={q:`In "<i>${s}</i>", what type of adverbial is <b>${a}</b>?${p?'<br><small>place, time, frequency, duration, degree or emphasis</small>':''}`,a:[t],e:`"${a}" is an adverbial of ${t}: it ${TD[t]}.`,x:t=='frequency'?'Adverbs of frequency usually come before the main verb.':'Example: '+s};if(!p)it.o=mc([t],T);return it}
+ if(lv==1){if(p){const [g,b,r]=R(AP);return{q:`Correct the word order: <b>${b}</b>`,a:[g],e:r,x:'Correct: '+g}}
+  if(Math.random()<.5){const [g,b,r]=R(AP);return{q:'Which sentence is correct?',a:[g],o:sh([g,b]),e:r,x:'Correct: '+g}}
+  const [q,a,o,r]=R(AM);return{q,a:[a],o:sh([a,o]),e:r,x:`Compare: ${a} / ${o}`}}
+ if(lv==2)return gAdj(p);
+ const c=R(CD.filter(x=>x.t==(lv==3?R([0,1]):R([2,3])))),it={a:c.a,e:CR[c.t],x:`Another example: ${CX[c.t]}`};
+ if(p)it.q=`Complete with the correct form of <b>(${c.h})</b>:<br><i>${c.s}</i>`;else{it.q=`Choose the correct form:<br><i>${c.s}</i>`;it.o=sh([c.a[0],...c.w])}
+ return it}
+
+function gCj(lv,p){const T=lv==4?[0,1,2,3,4,5,6,7]:[lv*2,lv*2+1],t=R(T),v=R(VB),si=Math.floor(Math.random()*6),th=si==2||si==3;
+ const be=si==0?'am':th?'is':'are',bp=si==0||th?'was':'were',hv=th?'has':'have';
+ const f=[th?v[1]:v[0],be+' '+v[4],v[2],bp+' '+v[4],hv+' '+v[3],hv+' been '+v[4],'had '+v[3],'had been '+v[4]];
+ const S0=['I','You','He','She','We','They'][si];
+ const it={q:`${lv<4?`<span class="tag">${TE[t]}</span><br>`:''}${S0} ___ (${v[0]}) ${R(MK[t])}.${p?'<br><small>Type the verb form only (no contractions).</small>':''}`,a:[f[t]],e:TXP[t],x:`Another example: ${TXE[t]}`};
+ if(!p)it.o=mc([f[t]],f);return it}
+const G={voc:gVoc,pv:gPv,gr:gGr,cj:gCj};
+
+/* ---------- SESSION ---------- */
+let Q=null;
+function start(c,l){Q={m:'lv',c,l,n:10,i:0,ok:0,seen:new Set(),res:{},title:CATS[c].i+' '+CATS[c].n+' · Level '+(l+1)};nq()}
+function startMix(){Q={m:'mix',n:15,i:0,ok:0,seen:new Set(),res:{},title:'🎯 Mixed Revision'};nq()}
+function startBoss(){const plan=sh([...Array(20).fill('voc'),...Array(10).fill('pv'),...Array(10).fill('gr'),...Array(10).fill('cj')]);Q={m:'boss',n:50,plan,i:0,ok:0,seen:new Set(),res:{},title:'👑 Final Boss'};nq()}
+function nq(){if(Q.i>=Q.n)return fin();let c,l,p;const r=Q.i/Q.n;
+ if(Q.m=='lv'){c=Q.c;l=Q.l;p=Q.i>=Q.n/2?1:0}
+ else{c=Q.m=='boss'?Q.plan[Q.i]:R(Object.keys(CATS));const L=CATS[c].L.length;l=Q.m=='boss'?Math.floor(Math.random()*L):Math.min(L-1,Math.floor(r*L));p=Q.m=='boss'?(Math.random()<.5?1:0):(r>.5?1:0)}
+ let it;for(let k=0;k<40;k++){it=G[c](l,p);if(!Q.seen.has(it.q))break}
+ Q.seen.add(it.q);it.c=c;show(it)}
+function show(it){Q.cur=it;Q.d=0;const pr=Math.round(Q.i/Q.n*100);
+ render(`${tp(Q.title)}<div class="bar"><i style="width:${pr}%"></i></div><div class="w"><div class="card"><div class="meta">${CATS[it.c].i} ${CATS[it.c].n} · ${Q.i+1}/${Q.n}</div><div class="q">${it.q}</div>${it.o?`<div class="opts">${it.o.map((o,j)=>`<button class="opt" onclick="pickO(${j})">${esc(o)}</button>`).join('')}</div>`:`<input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your answer…" onkeydown="if(event.key==='Enter')sub()"><button class="btn" onclick="sub()">Check ✓</button>`}<div id="fb"></div></div></div>`);
+ const e=document.getElementById('in');if(e)e.focus()}
+function pickO(j){grade(Q.cur.o[j],j)}
+function sub(){const e=document.getElementById('in');if(e&&e.value.trim())grade(e.value)}
+function grade(v,j){if(Q.d)return;Q.d=1;const it=Q.cur,isOk=x=>it.a.some(a=>norm(a)==norm(x)),ok=isOk(v);
+ if(ok)Q.ok++;const r=Q.res[it.c]=Q.res[it.c]||{t:0,c:0};r.t++;if(ok)r.c++;S.n++;if(ok)S.ok++;save();
+ document.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;if(isOk(it.o[k]))b.classList.add('ok');else if(k===j)b.classList.add('bad')});
+ const inp=document.getElementById('in');if(inp)inp.disabled=true;
+ const nx=`<button class="btn" id="nx" onclick="Q.i++;nq()">${Q.i+1>=Q.n?'Finish 🏁':'Next →'}</button>`;
+ document.getElementById('fb').innerHTML=ok?`<div class="fb good">✅ Correct! ${it.e&&!it.o?'':''}</div>${nx}`:`<div class="fb bad">❌ Correct answer: <b>${esc(it.a[0])}</b><p>${it.e}</p>${it.x?`<p class="ex">${it.x}</p>`:''}</div>${nx}`;
+ const n=document.getElementById('nx');if(n)n.focus()}
+const earned=k=>k=='boss'?best('boss',0)>=75:CATS[k].L.every((_,i)=>best(k,i)>=75);
+function fin(){const pc=Math.round(Q.ok/Q.n*100),pass=pc>=75,key=Q.m=='lv'?Q.c:Q.m,id=Q.m=='lv'?Q.l:0;
+ S.p[key]=S.p[key]||{};const r=S.p[key][id]=S.p[key][id]||{best:0,done:0,ok:0};r.best=Math.max(r.best,pc);r.done+=Q.n;r.ok+=Q.ok;
+ const nw=[];for(const k in TP){if(!S.tr[k]&&earned(k)){S.tr[k]=1;nw.push(k)}}save();
+ const hasNext=Q.m=='lv'&&Q.l+1<CATS[Q.c].L.length;
+ const again=Q.m=='lv'?`start('${Q.c}',${Q.l})`:Q.m=='mix'?'startMix()':'startBoss()';
+ let det='';if(Q.m!='lv'){det='<h3>Detailed score</h3>'+Object.keys(Q.res).map(c=>{const x=Q.res[c],q=Math.round(x.c/x.t*100);return`<div class="lv"><div><b>${CATS[c].i} ${CATS[c].n}</b><div class="sm">${x.c}/${x.t} · ${q}%</div></div><b>${q>=75?'✅ Mastered':'🔁 To review'}</b></div>`}).join('')}
+ render(`${tp(Q.title)}<div class="w"><div class="card"><div class="big">${pc}%</div><p style="text-align:center;font-size:19px">${Q.ok}/${Q.n} · ${pass?'🎉 Well done! Goal reached (75%).':'Not yet 75% — review the explanations and try again!'}</p>${nw.length?`<div style="text-align:center">${nw.map(k=>`<div class="badge">${TP[k][0]}<br>${TP[k][1]}</div>`).join('')}</div>`:''}${det}<div style="margin-top:12px"><button class="btn" onclick="${again}">🔁 Retry</button>${hasNext?`<button class="btn" onclick="start('${Q.c}',${Q.l+1})">Next level ➜</button>`:''}${Q.m=='lv'?`<button class="btn alt" onclick="lvls('${Q.c}')">📋 Levels</button>`:''}<button class="btn alt" onclick="home()">🏠 Menu</button></div></div></div>`);
+ if(pass||nw.length)boom()}
+function boom(){const cf=document.createElement('div');for(let i=0;i<90;i++){const d=document.createElement('i');d.className='cp';d.style.left=Math.random()*100+'vw';d.style.background=`hsl(${Math.random()*360},85%,60%)`;d.style.animationDelay=Math.random()*1.2+'s';cf.appendChild(d)}document.body.appendChild(cf);setTimeout(()=>cf.remove(),5000)}
+
+/* ---------- SCREENS ---------- */
+function home(){Q=null;const rate=S.n?Math.round(S.ok/S.n*100):0,nt=Object.keys(S.tr).length;
+ const cards=Object.keys(CATS).map(c=>{const C=CATS[c],d=C.L.filter((_,i)=>best(c,i)>=75).length;return`<button class="cd" style="background:${C.c}" onclick="lvls('${c}')"><div class="ic">${C.i}</div><b>${C.n}</b><span>${d}/${C.L.length} levels validated</span><div class="pg"><i style="width:${d/C.L.length*100}%"></i></div></button>`}).join('');
+  render(`${tp('6LM1 Revision Quest')}<div class="w"><div class="hero"><h1>Ready to ace your English exam? 🚀</h1>B2 → C1 practice. Choose any category and level freely (75% to validate a level).<div class="chips"><span class="chip">✏️ ${S.n} exercises</span><span class="chip">🎯 ${rate}% success</span><span class="chip">🏆 ${nt}/5 trophies</span></div></div>
+<div class="grid">${cards}<button class="cd" style="background:linear-gradient(135deg,#0ea5e9,#6366f1)" onclick="startMix()"><div class="ic">🎯</div><b>Mixed Revision</b><span>15 questions, difficulty rising · best ${best('mix',0)}%</span></button><button class="cd" style="background:linear-gradient(135deg,#1f2547,#7c3aed)" onclick="startBoss()"><div class="ic">👑</div><b>Final Boss</b><span>50 questions · best ${best('boss',0)}%</span></button></div>
+<h3>Trophies</h3><div class="trs">${Object.keys(TP).map(k=>`<div class="tr ${S.tr[k]?'on':''}">${TP[k][0]}<br>${TP[k][1]}</div>`).join('')}</div>
+<button class="lnk" onclick="if(confirm('Reset all progress?')){S=def();save();home()}">Reset progress</button></div>`)}
+function lvls(c){const C=CATS[c];
+ render(`${tp(C.i+' '+C.n)}<div class="w">${C.L.map((n,i)=>{const r=((S.p[c]||{})[i])||{best:0,done:0,ok:0},b=r.best;
+ return`<div class="lv"><div><b>Level ${i+1}</b> · ${n}<div class="sm">Best: ${b}%${b>=75?' ✅':''} · ${r.done} exercises</div></div><button class="btn" onclick="start('${c}',${i})">Play</button></div>`}).join('')}</div>`)}
+home();
+</script></body></html>
